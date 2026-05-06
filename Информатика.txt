@@ -1,0 +1,117 @@
+ #include <iostream>
+#include <string>
+#include <vector>
+using namespace std;
+
+class Order;
+
+class Chef {
+    string specialization;
+    int experience;
+    string signatureDish;
+public:
+    Chef(const string& spec, int exp, const string& dish)
+        : specialization(spec), experience(exp), signatureDish(dish) {}
+    
+    void cook(Order& order);
+    
+    void showInfo() const {
+        cout « specialization « " (опыт " « experience « " лет, фирм. блюдо: " « signatureDish « ")";
+    }
+};
+
+class Courier {
+    string phone;
+    string vehicle;
+    int rating;
+public:
+    Courier(const string& ph, const string& veh, int rate)
+        : phone(ph), vehicle(veh), rating(rate) {}
+    
+    void takeAndDeliver(Order& order);
+    
+    void showInfo() const {
+        cout « "тел." « phone « ", " « vehicle « ", рейтинг: " « rating « "*";
+    }
+};
+
+class Order {
+    int number;
+    string client;
+    string address;
+    string pizzaName;
+    bool paid = false;
+public:
+    Order(int num, const string& cl, const string& addr, const string& pizza)
+        : number(num), client(cl), address(addr), pizzaName(pizza) {}
+    
+    void pay() { paid = true; cout « "Заказ №" « number « " оплачен\n"; }
+    void setCooked() { cout « "Пицца \"" « pizzaName « "\" готова!\n"; }
+    void setPacked() { cout « "Заказ №" « number « " упакован\n"; }
+    void deliver() { cout « "Заказ №" « number « " доставлен по адресу: " « address « "\n"; }
+    void complete() { cout « "Передан клиенту " « client « "\n"; }
+    
+    bool isPaid() const { return paid; }
+    int getNumber() const { return number; }
+    string getPizzaName() const { return pizzaName; }
+};
+
+void Chef::cook(Order& order) {
+    cout « "Повар: "; showInfo();
+    cout « " готовит \"" « order.getPizzaName() « "\" для заказа №" « order.getNumber() « "\n";
+    order.setCooked();
+}
+
+void Courier::takeAndDeliver(Order& order) {
+    if (!order.isPaid()) {
+        cout « "Ошибка: заказ №" « order.getNumber() « " не оплачен!\n";
+        return;
+    }
+    cout « "Курьер: "; showInfo();
+    cout « " забрал заказ №" « order.getNumber() « "\n";
+    order.deliver();
+    order.complete();
+}
+
+int main() {
+    vector<Chef> chefs = {
+        Chef("Шеф", 12, "Маргарита"),
+        Chef("Повар", 5, "Пепперони"),
+        Chef("Стажёр", 1, "Четыре сыра")
+    };
+    
+    vector<Courier> couriers = {
+        Courier("123", "авто", 5),
+        Courier("456", "вело", 4),
+    };
+    
+    int num, chefChoice, courierChoice;
+    string client, address, pizza;
+    
+    cout « "Пиццерия\n";
+    cout « "Номер заказа: "; cin » num; cin.ignore();
+    cout « "Клиент: "; getline(cin, client);
+    cout « "Адрес: "; getline(cin, address);
+    cout « "Пицца: "; getline(cin, pizza);
+    
+    cout « "\nВыберите повара:\n";
+    for (size_t i = 0; i < chefs.size(); i++)
+        cout « i+1 « ". ", chefs[i].showInfo(), cout « "\n";
+    cin » chefChoice;
+    
+    cout « "\nВыберите курьера:\n";
+    for (size_t i = 0; i < couriers.size(); i++)
+        cout « i+1 « ". ", couriers[i].showInfo(), cout « "\n";
+    cin » courierChoice;
+    
+    Order order(num, client, address, pizza);
+    
+    cout « "\nВыполнение\n";
+    order.pay();
+    chefs[chefChoice-1].cook(order);
+    order.setPacked();
+    couriers[courierChoice-1].takeAndDeliver(order);
+    
+    cout « "\nЗаказ выполнен!\n";
+    return 0;
+}
